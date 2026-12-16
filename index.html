@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReiSift + Reireply SMS: step-by-step guide (Chrome on a computer)</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root { --blue:#2f66ff; --navy:#0f1b4d; --bg:#f3f5f9; --line:#dde2ec; --text:#1d2433; --soft:#5d6779; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 "Segoe UI",Roboto,Arial,sans-serif; color:var(--text); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:14px 24px; display:flex; align-items:center; gap:14px; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header small { color:#b9c3e6; }
+  .wrap { display:flex; gap:24px; max-width:1180px; margin:24px auto; padding:0 16px; align-items:flex-start; }
+  nav { width:260px; flex:none; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
+  nav button { display:flex; gap:10px; width:100%; text-align:left; border:0; background:none; padding:9px 10px; border-radius:8px; cursor:pointer; font:inherit; color:var(--text); }
+  nav button:hover { background:var(--bg); }
+  nav button.on { background:#e8efff; color:var(--blue); font-weight:600; }
+  nav button.done .n { background:var(--blue); color:#fff; }
+  .n { flex:none; width:24px; height:24px; border-radius:50%; background:var(--line); font-size:13px; display:grid; place-items:center; margin-top:1px; }
+  main { flex:1; min-width:0; }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-bottom:16px; }
+  .bar i { display:block; height:100%; background:var(--blue); width:0; transition:width .25s; }
+  section.step { display:none; background:#fff; border:1px solid var(--line); border-radius:12px; padding:26px 30px; }
+  section.step.on { display:block; }
+  .kicker { color:var(--blue); font-weight:600; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+  h2 { margin:4px 0 14px; font-size:26px; }
+  h3 { margin:22px 0 6px; font-size:17px; }
+  ol, ul { padding-left:22px; } li { margin:6px 0; }
+  figure { margin:18px 0; } figure img { max-width:100%; border:1px solid var(--line); border-radius:10px; display:block; }
+  figure.narrow img { max-width:420px; } figcaption { color:var(--soft); font-size:14px; margin-top:6px; }
+  .tip, .warn, .note { border-radius:10px; padding:12px 16px; margin:16px 0; font-size:15px; }
+  .tip { background:#eaf6ee; border:1px solid #bfe3ca; } .warn { background:#fff4e5; border:1px solid #f3d29c; } .note { background:#eef2fb; border:1px solid #cfd8f1; }
+  kbd { background:#eef0f4; border:1px solid #cfd5e1; border-bottom-width:2px; border-radius:5px; padding:1px 6px; font:13px Consolas,monospace; }
+  .btn { display:inline-block; background:var(--blue); color:#fff; border-radius:6px; padding:1px 8px; font-weight:600; font-size:14px; white-space:nowrap; }
+  .ghost { display:inline-block; border:1px solid var(--blue); color:var(--blue); border-radius:6px; padding:1px 8px; font-weight:600; font-size:14px; white-space:nowrap; }
+  .nextrow { display:flex; justify-content:space-between; margin-top:26px; }
+  .nextrow button { font:inherit; font-weight:600; border-radius:8px; padding:10px 22px; cursor:pointer; border:1px solid var(--blue); background:#fff; color:var(--blue); }
+  .nextrow button.primary { background:var(--blue); color:#fff; }
+  .nextrow button:disabled { visibility:hidden; }
+  table { border-collapse:collapse; width:100%; font-size:15px; } td, th { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; } th { background:var(--bg); }
+  .placeholder { border:2px dashed var(--line); border-radius:10px; padding:18px; color:var(--soft); text-align:center; margin:16px 0; }
+  figure img { cursor:zoom-in; }
+  header { flex-wrap:wrap; }
+  /* Phones and small tablets: steps become a sticky strip of numbers, content uses the full width, big tap targets */
+  @media (max-width:860px) {
+    .wrap { flex-direction:column; gap:12px; margin:12px auto; padding:0 12px; }
+    nav { width:100%; position:sticky; top:0; z-index:5; max-height:none; display:flex; gap:6px; overflow-x:auto; padding:8px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    nav::-webkit-scrollbar { display:none; }
+    nav button { flex:none; width:auto; padding:6px 8px; min-height:40px; align-items:center; }
+    nav button .n { margin-top:0; width:28px; height:28px; }
+    nav button span:last-child { display:none; }
+    nav button.on span:last-child { display:inline; }
+    header { padding:12px 16px; gap:8px 14px; }
+    header small { flex-basis:100%; order:3; }
+  }
+  @media (max-width:600px) {
+    body { font-size:16px; }
+    section.step { padding:18px 16px; border-radius:10px; }
+    h2 { font-size:22px; }
+    figure.narrow img { max-width:100%; }
+    table { display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    code { overflow-wrap:anywhere; }
+    .nextrow { gap:10px; position:sticky; bottom:0; background:linear-gradient(transparent, #fff 30%); padding:18px 0 max(8px, env(safe-area-inset-bottom)); margin-top:18px; }
+    .nextrow button { flex:1; min-height:48px; padding:10px 14px; }
+    .nextrow button:disabled { visibility:hidden; }
+  }
+  @media print { header, nav, .bar, .nextrow { display:none; } body { background:#fff; } .wrap { display:block; margin:0; } section.step { display:block !important; border:0; page-break-after:always; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="" width="34" height="34" style="border-radius:8px;flex:none"><h1>ReiSift + Reireply SMS</h1><small>Step-by-step guide for Chrome on a computer, from a fresh install to everyday use</small>
+  <a href="index.html" style="color:#b9c3e6;margin-left:auto">Guide</a> <a href="whats-new.html" style="color:#fff;margin-left:14px;font-weight:600">What's new</a>
+</header>
+<div class="wrap">
+  <nav id="nav" aria-label="Steps"></nav>
+  <main>
+    <div class="bar"><i id="prog"></i></div>
+
+    <section class="step" data-title="What you get">
+      <div class="kicker">Step 1</div>
+      <h2>What this extension does</h2>
+      <p>The extension puts your Reireply (GoHighLevel) texts inside ReiSift, so you do not switch between two websites.</p>
+      <ul>
+        <li>A <b>Reireply SMS</b> card on every ReiSift record: read the chat with the owner and reply from there.</li>
+        <li>A <b>To</b> list (the owner's numbers) and a <b>From</b> list (your company's texting numbers). Each number keeps its own chat.</li>
+        <li>An <b>inbox icon</b> on every ReiSift page that opens all your conversations, with an alert when a new text arrives.</li>
+        <li>An <b>East Coast / West Coast</b> switch if your team uses both Reireply accounts.</li>
+        <li>Safe adding of numbers and contacts to Reireply, and of a Reireply number to the matching ReiSift record. The extension always asks you first.</li>
+      </ul>
+      <div class="note"><b>Before you start you need:</b> Google Chrome on a Windows, Mac or Linux computer, a ReiSift login, and two things from your administrator: the <b>server address</b> and the <b>access token</b> (a long secret code).</div>
+      <div class="note">The screens in this guide come from a test account. Names, addresses and the numbers that start with (555) are made up.</div>
+      <div class="nextrow"><button disabled>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Install it">
+      <div class="kicker">Step 2</div>
+      <h2>Install the extension from the Chrome Web Store</h2>
+      <ol>
+        <li>Open Chrome and go to the Chrome Web Store page <b>ReiSift + Reireply SMS</b> (ask your administrator for the link, or search the store for the name).</li>
+        <li>Click the blue <span class="btn">Add to Chrome</span> button.</li>
+        <li>Chrome asks <b>"Add ReiSift + Reireply SMS?"</b>. Click <span class="btn">Add extension</span>.</li>
+        <li>Wait for the message "Extension added".</li>
+      </ol>
+      <figure><img src="img/01-store.png" alt="The extension's Chrome Web Store page"><figcaption>The store page in a brand-new Chrome profile. The button says "Add to Chrome".</figcaption></figure>
+      <h3>Keep the icon in the toolbar (recommended)</h3>
+      <ol>
+        <li>Click the <b>puzzle-piece</b> icon (Extensions) at the top right of Chrome.</li>
+        <li>Find <b>ReiSift + Reireply SMS</b> in the list and click the <b>pin</b> icon next to it. The extension's blue chat icon now stays in the toolbar.</li>
+      </ol>
+      <div class="note">The "Add extension" box and the puzzle-piece menu belong to Chrome itself, so they are not pictured here. They look slightly different between Chrome versions.</div>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Connect it">
+      <div class="kicker">Step 3</div>
+      <h2>Connect the extension to the server</h2>
+      <p>The extension reads and sends texts through your company's server. You enter its address once.</p>
+      <ol>
+        <li>Click the extension's blue chat icon in the toolbar. A small window opens.</li>
+        <li>Click the <b>gear</b> at the top right of that window. <b>Settings</b> opens.</li>
+        <li>Scroll to the bottom, to the <b>Connection</b> part.</li>
+        <li>In <b>Server address</b> type the address your administrator gave you (for example <code>https://your-server.example.com</code>).</li>
+        <li>Click <b>Access token (hosted server only)</b> and paste the token your administrator gave you.</li>
+        <li>Click <span class="btn">Save &amp; test</span>.</li>
+      </ol>
+      <figure class="narrow"><img src="img/03-connection.png" alt="The Connection part of Settings"><figcaption>The Connection part of Settings. After saving, the token box shows "Token saved" and never shows the token again.</figcaption></figure>
+      <h3>How you know it worked</h3>
+      <p>The grey box shows <b>Server: connected</b>, <b>Reireply token: set</b>, <b>ReiSift key: set</b> and <b>Sending: enabled</b>. The small dot next to "Reireply Inbox" at the top turns green.</p>
+      <div class="warn"><b>Never share the token</b> in chat or email, and never post a screenshot that shows it. If it leaks, ask your administrator to change it. To remove it from your browser, click <b>Remove saved token</b>.</div>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="The card">
+      <div class="kicker">Step 4</div>
+      <h2>Open a ReiSift record and find the card</h2>
+      <ol>
+        <li>Log in to ReiSift in the same Chrome and open any property record (<b>Records</b>, then click a property).</li>
+        <li>Look at the right-hand column. The <b>REIREPLY SMS</b> card sits between ReiSift's own <b>1:1</b> box and the other sections. It opens by itself. ReiSift's own 1:1 box is folded away to give it room.</li>
+        <li>Reload the ReiSift page once if the card does not show up after a fresh install.</li>
+      </ol>
+      <figure><img src="img/04-record-page.png" alt="A ReiSift record with the Reireply SMS card on the right"><figcaption>The card on a ReiSift record: East Coast / West Coast, To, From, Conversation / Activity, the chat and the message box.</figcaption></figure>
+      <h3>What each part is</h3>
+      <table>
+        <tr><th>Part</th><th>What it does</th></tr>
+        <tr><td><b>East Coast | West Coast</b></td><td>Picks which Reireply account you use. It only shows when your server has both. Your choice is kept in your own browser.</td></tr>
+        <tr><td><b>To</b></td><td>The owner's phone numbers. The number you used last is chosen for you and marked <b>last used</b>.</td></tr>
+        <tr><td><b>From</b></td><td>Your company's texting numbers. It starts with the number that last texted this owner.</td></tr>
+        <tr><td><b>Conversation / Activity</b></td><td>Conversation: the texts. Activity: only the system lines (calls, status changes, Do Not Disturb).</td></tr>
+        <tr><td><b>Open in Reireply</b></td><td>Opens this conversation in Reireply itself.</td></tr>
+      </table>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Read and send">
+      <div class="kicker">Step 5</div>
+      <h2>Read the chat and send a text</h2>
+      <h3>Pick the numbers</h3>
+      <ol>
+        <li>Open the <b>To</b> list and choose the owner's number you want. The chat below changes to <b>only that number's texts</b>.</li>
+        <li>Open the <b>From</b> list and choose the number of yours the text should come from.</li>
+      </ol>
+      <div class="tip">Hover your mouse over the time line under a message to see which numbers it used.</div>
+      <h3>Send</h3>
+      <ol>
+        <li>Click the box at the bottom and type your message.</li>
+        <li>Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (Mac: <kbd>Cmd</kbd> + <kbd>Enter</kbd>) or click the blue <b>send arrow</b>.</li>
+        <li>Your message appears on the right. Under it you see <b>Queued</b>, then <b>Delivered</b> a few seconds later.</li>
+      </ol>
+      <figure class="narrow"><img src="img/05-sent.png" alt="A text just sent from the card"><figcaption>A message just sent from the card. It shows Queued first and turns to Delivered.</figcaption></figure>
+      <ul>
+        <li>Older messages load when you scroll to the top of the chat.</li>
+        <li>The little <b>smiley</b> adds an emoji and the <b>page</b> icon inserts one of your saved snippets (templates).</li>
+        <li>Opening a conversation marks it as read in Reireply (you can turn this off in Settings).</li>
+      </ul>
+      <div class="warn"><b>Undelivered?</b> The text did not reach the phone. After a failed text, Reireply can switch on <b>Do Not Disturb</b> for that contact, and then every new text to the contact is refused. See the last step of this guide.</div>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Add a number">
+      <div class="kicker">Step 6</div>
+      <h2>A number that is in ReiSift but not in Reireply</h2>
+      <p>Sometimes the owner has a number in ReiSift that Reireply does not know on that contact, or only knows from old history. The To list marks it, and the card offers to add it.</p>
+      <ol>
+        <li>In the <b>To</b> list pick the number marked <b>not on contact</b> or <b>not in Reireply</b>.</li>
+        <li>A grey box explains the situation and shows <span class="btn">Add to Reireply</span>. Click it.</li>
+        <li>The card asks: <b>Add (number) to the Reireply contact "Name"?</b> Check the number and the name.</li>
+        <li>Click <span class="btn">Add number</span> to confirm, or <span class="ghost">Cancel</span> to change nothing.</li>
+      </ol>
+      <figure class="narrow"><img src="img/06-not-on-contact.png" alt="The notice for a number not on the contact"><figcaption>The grey box tells you the number is in the history but no longer on the contact.</figcaption></figure>
+      <figure class="narrow"><img src="img/07-confirm-add.png" alt="The confirmation before adding the number"><figcaption>Nothing is written to Reireply until you click Add number.</figcaption></figure>
+      <div class="note">Until the number is on the contact, the send button stays off for it. After adding, the number is in the list as a normal number and you can text it.</div>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Create a contact">
+      <div class="kicker">Step 7</div>
+      <h2>The owner has no Reireply contact yet</h2>
+      <p>If Reireply has no contact for the owner, the card shows <span class="btn">Create contact</span> and sending is off.</p>
+      <ol>
+        <li>Click <span class="btn">Create contact</span>. The extension first <b>searches Reireply for the owner's name</b> so you do not make a duplicate.</li>
+        <li><b>No match:</b> the card says "No contact with this name was found" and asks to create the contact with the ReiSift name and number. Click <span class="btn">Create contact</span> again to confirm, or <span class="ghost">Cancel</span>.</li>
+        <li><b>A contact with the same name exists:</b> the card lists it with its numbers. Click <b>Add to (name)</b> to put this number on that contact (you confirm once more), or <b>Create new contact</b> if it is a different person.</li>
+      </ol>
+      <figure class="narrow"><img src="img/08-create-contact.png" alt="Confirmation before creating a contact"><figcaption>No contact with this name was found. The card asks before creating one.</figcaption></figure>
+      <figure class="narrow"><img src="img/09-name-match.png" alt="A contact with the same name exists"><figcaption>Reireply already has a contact with this name. Choose the existing one or a new one.</figcaption></figure>
+      <div class="tip">Reireply's search can take 1 to 2 minutes to see a contact or number that was just added. Wait a little before you check for a duplicate right after a change.</div>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Two contacts">
+      <div class="kicker">Step 8</div>
+      <h2>A record with more than one contact</h2>
+      <p>When the owner has two Reireply contacts (for example two family members), each number in the To list shows <b>whose it is</b>. When you add a number, the card asks <b>which contact should get it</b>.</p>
+      <ol>
+        <li>Choose the number marked "not in Reireply" and click <span class="btn">Add to Reireply</span>.</li>
+        <li>Click the contact that should receive the number.</li>
+        <li>Check the confirmation text and click <span class="btn">Add number</span>.</li>
+      </ol>
+      <figure class="narrow"><img src="img/10-choose-contact.png" alt="Choosing which contact gets the number"><figcaption>The card lists each contact with its numbers. Pick the right one.</figcaption></figure>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Inbox and alerts">
+      <div class="kicker">Step 9</div>
+      <h2>The inbox icon and new-text alerts</h2>
+      <h3>New text alert</h3>
+      <p>When a lead texts you, a small card slides in at the top right of ReiSift. Click it to jump to that record. If you are on another browser tab, you get a desktop notification instead. The toolbar icon shows the number of unread texts.</p>
+      <figure class="narrow"><img src="img/11-alert.png" alt="An alert card and the inbox icon"><figcaption>An alert for a new text, and the inbox icon on the right edge with its unread number.</figcaption></figure>
+      <h3>The inbox</h3>
+      <ol>
+        <li>Click the inbox icon on the right edge (or the toolbar icon). The inbox opens.</li>
+        <li>Use <b>Unread</b>, <b>All</b> and <b>Starred</b>, or type in the search box. Search looks through all conversations of the coast you are on: name, phone number or message words.</li>
+        <li>Click a conversation. ReiSift jumps to that record with the right number selected.</li>
+        <li>The arrow icon goes to the ReiSift record. The square icon opens the conversation in Reireply.</li>
+      </ol>
+      <figure class="narrow"><img src="img/12-inbox.png" alt="The inbox panel"><figcaption>The inbox with the coast switch (the red number is the unread count on the other coast).</figcaption></figure>
+      <div class="tip"><b>Move the icon:</b> drag it and let go. It glides to the nearest screen edge and stays there. <b>Settings &gt; Reset icon position</b> brings it back.</div>
+      <div class="note">The extension checks for new texts every 30 seconds while Chrome is open. It cannot alert you when Chrome is closed.</div>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Not in ReiSift">
+      <div class="kicker">Step 10</div>
+      <h2>A text from a number that is not on any ReiSift record</h2>
+      <p>Sometimes a lead texts from a number ReiSift does not have, so the conversation cannot jump to a record. The extension can help: it reads the <b>address of that person's Reireply contact</b> and looks for a ReiSift record at the same address. <i>(Needs version 0.9.0 or newer.)</i></p>
+      <ol>
+        <li>Open the inbox and click the conversation. Because there is no record for the number, the chat opens inside the inbox panel.</li>
+        <li>If ReiSift has a record at the same address, a blue box appears above the chat: <b>"This number is not on any ReiSift record"</b>, with the owner's name and address.</li>
+        <li>Read the line under the name. Then click <span class="btn">Add this number</span>.</li>
+        <li>The box asks <b>Add (number) to (name)?</b> Click <span class="btn">Yes, add</span> to confirm, or <span class="ghost">Cancel</span> to change nothing.</li>
+        <li>The box says the number was added, and <b>Open in ReiSift</b> appears at the top of the chat. From now on the number belongs to that record.</li>
+      </ol>
+      <figure class="narrow"><img src="img/13-match-offer.png" alt="The box offering a ReiSift record at the same address"><figcaption>"Name and address match" (green): the name in Reireply agrees with the owner in ReiSift. This is the safe case.</figcaption></figure>
+      <figure class="narrow"><img src="img/14-match-confirm.png" alt="The confirmation before adding the number to ReiSift"><figcaption>Nothing is written to ReiSift until you click Yes, add.</figcaption></figure>
+      <h3>When only the address matches</h3>
+      <p>If the name does not agree, the box says <b>"Same address, but a different name"</b> and shows the name Reireply has. It may be a relative, a tenant or a new owner, so check before you add. If it is the wrong person, click <b>Not them</b>: the box closes and nothing changes.</p>
+      <figure class="narrow"><img src="img/15-match-address-only.png" alt="A record at the same address but with a different owner name"><figcaption>Same address, different name (amber). You decide.</figcaption></figure>
+      <div class="note"><b>Good to know</b>
+        <ul>
+          <li>The number is only <b>added</b> to the owner. Numbers the owner already has are never removed or changed.</li>
+          <li>The box does not appear when the Reireply contact has no address, or when ReiSift has no record at that address. Add the address to the contact in Reireply, or find the record yourself.</li>
+          <li>ReiSift needs about a minute to find a number that was just added. If you open the same conversation again within a minute, the extension already knows the record.</li>
+          <li>The screens above use a made-up address and a made-up number.</li>
+        </ul></div>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Settings">
+      <div class="kicker">Step 11</div>
+      <h2>Settings you may want to change</h2>
+      <p>Click the extension icon, then the gear.</p>
+      <figure class="narrow"><img src="img/02-settings-top.png" alt="The Settings screen"><figcaption>Settings: alerts, where the icon appears, the record page and conversations.</figcaption></figure>
+      <table>
+        <tr><th>Setting</th><th>What it does</th></tr>
+        <tr><td>Alert me about new inbound texts</td><td>Turns the alerts on or off.</td></tr>
+        <tr><td>Also alert me about texts on the other coast</td><td>Off: you only get alerts and counts for the coast you are viewing.</td></tr>
+        <tr><td>Also send a desktop notification</td><td>Adds a Windows or Mac notification while ReiSift is the active tab.</td></tr>
+        <tr><td>Check for new texts every</td><td>How often the extension looks for new texts.</td></tr>
+        <tr><td>Open the Reireply SMS section by default</td><td>Off: the card starts folded. Click its title to open it.</td></tr>
+        <tr><td>Collapse ReiSift's own 1:1 section</td><td>Off: ReiSift's own box stays open too.</td></tr>
+        <tr><td>Mark conversations read in Reireply when opened</td><td>Off: opening a chat does not mark it read.</td></tr>
+        <tr><td>Check for a new version</td><td>Shows a notice when a newer version is in the Chrome Web Store. Chrome updates the extension by itself.</td></tr>
+      </table>
+      <div class="nextrow"><button data-back>Back</button><button class="primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-title="Problems">
+      <div class="kicker">Step 12</div>
+      <h2>If something does not work</h2>
+      <table>
+        <tr><th>What you see</th><th>What to do</th></tr>
+        <tr><td>No card on the record</td><td>Reload the ReiSift page. Check the extension is on in <code>chrome://extensions</code>. Check the owner has a phone number in ReiSift.</td></tr>
+        <tr><td>"Server" is not connected in Settings</td><td>Check the server address for typing mistakes (it must start with <code>https://</code>). Paste the token again and click <b>Save &amp; test</b>. Ask your administrator if the server is running.</td></tr>
+        <tr><td>The card works but the To / From lists are missing</td><td>The server is an older version. Ask your administrator to update it. The card still reads and sends, but without number choice.</td></tr>
+        <tr><td>Send arrow is grey</td><td>The number is not on a Reireply contact yet (use <b>Add to Reireply</b> or <b>Create contact</b>), or sending is turned off on the server.</td></tr>
+        <tr><td>A message says "Reireply could not complete this ... (error 400)" and the text is not sent</td><td>Most often <b>Do Not Disturb</b> is on for that contact in Reireply. Open the contact in Reireply (<b>Open in Reireply</b>), find the Do Not Disturb setting for SMS and turn it off. It switches on by itself after a text fails, for example to a landline or a wrong number.</td></tr>
+        <tr><td>"Undelivered" under a message</td><td>The number cannot receive texts (landline, wrong or disconnected). Try another number of the owner.</td></tr>
+        <tr><td>A new number does not appear right after adding it</td><td>Reireply's search needs 1 to 2 minutes to see it. Reload the record after that.</td></tr>
+        <tr><td>No blue "not on any ReiSift record" box for a number I expected</td><td>The Reireply contact needs a street address, and ReiSift needs a record at that address (it does not match by name alone). The server must be updated and the extension must be version 0.9.0 or newer.</td></tr>
+        <tr><td>No alerts</td><td>Alerts need Chrome to be open. Check <b>Alert me about new inbound texts</b> in Settings and that Chrome may show notifications.</td></tr>
+        <tr><td>You see the wrong coast</td><td>Click the other coast button at the top of the card or the inbox.</td></tr>
+      </table>
+      <div class="warn">Never test with made-up phone numbers on a real contact. A text that fails can switch Do Not Disturb on for that contact.</div>
+      <h3>You are done</h3>
+      <p>You can now read and answer texts without leaving ReiSift. Keep this page for reference. You can print it from the browser (every step prints on its own page).</p>
+      <div class="nextrow"><button data-back>Back</button><button disabled>Next</button></div>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+  const steps = [...document.querySelectorAll("section.step")], nav = document.getElementById("nav"), prog = document.getElementById("prog");
+  let cur = 0; const seen = new Set();
+  steps.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = '<span class="n">' + (i + 1) + "</span><span>" + s.dataset.title + "</span>";
+    b.onclick = () => go(i); nav.append(b);
+  });
+  function go(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i)); seen.add(cur);
+    steps.forEach((s, k) => s.classList.toggle("on", k === cur));
+    [...nav.children].forEach((b, k) => { b.classList.toggle("on", k === cur); b.classList.toggle("done", seen.has(k) && k !== cur); });
+    prog.style.width = ((cur + 1) / steps.length * 100) + "%";
+    const on = nav.children[cur]; if (on && on.scrollIntoView && nav.scrollWidth > nav.clientWidth) { try { nav.scrollTo({ left: on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2 }); } catch (e) {} }
+    history.replaceState(null, "", "#" + (cur + 1)); window.scrollTo({ top: 0 });
+  }
+  document.addEventListener("click", (e) => { if (e.target.matches("[data-next]")) go(cur + 1); if (e.target.matches("[data-back]")) go(cur - 1); });
+  document.addEventListener("keydown", (e) => { if (e.target.closest("input,textarea,select")) return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+  document.querySelectorAll("figure img").forEach((im) => { const a = document.createElement("a"); a.href = im.getAttribute("src"); a.target = "_blank"; a.rel = "noopener"; a.title = "Open the picture full size"; im.replaceWith(a); a.append(im); });
+  addEventListener("hashchange", () => { const n = (parseInt(location.hash.slice(1), 10) || 1) - 1; if (n !== cur) go(n); });
+  go(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+})();
+</script>
+</body>
+</html>
